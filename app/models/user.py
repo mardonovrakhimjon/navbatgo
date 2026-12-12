@@ -56,3 +56,8 @@ class User(Base):
     appointments: Mapped[list["Appointment"]] = relationship(
         back_populates="client",
     )
+
+    @property
+    def telegram_linked(self) -> bool:
+        """Foydalanuvchi Telegram hisobini bog'laganligini bildiradi."""
+        return self.telegram_chat_id is not None

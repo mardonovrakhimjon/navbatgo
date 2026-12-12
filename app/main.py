@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.api.v1 import api_router
 from app.core.config import settings
 from app.core.exceptions import BusinessError
 from app.schemas.common import HealthResponse
@@ -29,6 +30,9 @@ async def business_error_handler(request: Request, exc: BusinessError) -> JSONRe
         status_code=exc.status_code,
         content={"detail": exc.message, "code": exc.code},
     )
+
+
+app.include_router(api_router)
 
 
 @app.get("/health", response_model=HealthResponse, tags=["Health"])
