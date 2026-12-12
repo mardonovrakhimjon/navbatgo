@@ -72,3 +72,6 @@ def get_current_provider(
             status_code=400,
         )
     return provider
+
+
+CurrentProvider = Annotated[ServiceProvider, Depends(get_current_provider)]

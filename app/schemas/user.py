@@ -1,19 +1,9 @@
-import re
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.models.user import UserRole
-
-UZ_PHONE_REGEX = re.compile(r"^\+998\d{9}$")
-
-
-def _validate_uz_phone(value: str) -> str:
-    """O'zbekiston telefon raqami formatini (+998XXXXXXXXX) tekshiradi."""
-    cleaned = value.strip()
-    if not UZ_PHONE_REGEX.match(cleaned):
-        raise ValueError("Telefon raqami +998XXXXXXXXX formatida bo'lishi kerak.")
-    return cleaned
+from app.schemas.common import validate_uz_phone
 
 
 class UserCreate(BaseModel):
@@ -46,7 +36,7 @@ class UserCreate(BaseModel):
     @classmethod
     def validate_phone(cls, value: str) -> str:
         """Telefon raqamini tekshiradi."""
-        return _validate_uz_phone(value)
+        return validate_uz_phone(value)
 
 
 class UserUpdate(BaseModel):
@@ -72,7 +62,7 @@ class UserUpdate(BaseModel):
         """Telefon raqamini tekshiradi."""
         if value is None:
             return None
-        return _validate_uz_phone(value)
+        return validate_uz_phone(value)
 
 
 class UserRead(BaseModel):

@@ -1,8 +1,18 @@
+import re
 from typing import Generic, TypeVar
 
 from pydantic import BaseModel
 
 T = TypeVar("T")
+UZ_PHONE_REGEX = re.compile(r"^\+998\d{9}$")
+
+
+def validate_uz_phone(value: str) -> str:
+    """O'zbekiston telefon raqami formatini (+998XXXXXXXXX) tekshiradi."""
+    cleaned = value.strip()
+    if not UZ_PHONE_REGEX.match(cleaned):
+        raise ValueError("Telefon raqami +998XXXXXXXXX formatida bo'lishi kerak.")
+    return cleaned
 
 
 class Page(BaseModel, Generic[T]):
