@@ -124,3 +124,13 @@ class Appointment(Base):
     provider: Mapped["ServiceProvider"] = relationship(back_populates="appointments")
     service: Mapped["Service"] = relationship(back_populates="appointments")
     time_slot: Mapped["TimeSlot"] = relationship(back_populates="appointments")
+
+    @property
+    def start_at(self) -> datetime:
+        """Bog'langan slotning boshlanish vaqtini qaytaradi."""
+        return self.time_slot.start_at
+
+    @property
+    def end_at(self) -> datetime:
+        """Bog'langan slotning tugash vaqtini qaytaradi."""
+        return self.time_slot.end_at

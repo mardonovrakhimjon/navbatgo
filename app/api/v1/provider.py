@@ -4,10 +4,16 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Response, status
 
 from app.api.deps import CurrentProvider, DbSession, ProviderUser
+from app.models.appointment import Appointment, AppointmentStatus
 from app.models.provider import ServiceProvider
 from app.models.service import Service
 from app.models.time_slot import SlotStatus, TimeSlot
 from app.models.working_hours import WorkingHours
+from app.schemas.appointment import (
+    AppointmentCancelProvider,
+    AppointmentDetailRead,
+    AppointmentRead,
+)
 from app.schemas.common import ErrorResponse
 from app.schemas.provider import ProviderCreate, ProviderRead, ProviderUpdate
 from app.schemas.service import ServiceCreate, ServiceRead, ServiceUpdate
@@ -19,7 +25,7 @@ from app.schemas.time_slot import (
     TimeSlotUpdate,
 )
 from app.schemas.working_hours import WorkingHoursBulkUpdate, WorkingHoursRead
-from app.services import provider_service, slot_service
+from app.services import booking_service, provider_service, slot_service
 
 router = APIRouter(prefix="/provider", tags=["Provider"])
 
@@ -233,3 +239,62 @@ def delete_slot(
     """Band qilinmagan slotni o'chiradi."""
     slot_service.delete_slot(db, provider, slot_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get(
+    "/appointments",
+    response_model=list[AppointmentDetailRead],
+    summary="Provider navbatlari ro'yxati",
+)
+def list_appointments(
+    provider: CurrentProvider,
+    db: DbSession,
+    appointment_status: Annotated[AppointmentStatus | None, Query(alias="status")] = None,
+    slot_date: Annotated[date | None, Query(alias="date")] = None,
+) -> list[Appointment]:
+    """Provider'ning navbatlarini status va sana bo'yicha qaytaradi."""
+    return booking_service.list_provider_appointments(
+        db,
+        provider,
+        status=appointment_status,
+        slot_date=slot_date,
+    )
+
+
+@router.post(
+    "/appointments/{appointment_id}/confirm",
+    response_model=AppointmentRead,
+    summary="Navbatni tasdiqlash",
+    responses={
+        400: {"model": ErrorResponse},
+        404: {"model": ErrorResponse},
+        409: {"model": ErrorResponse},
+    },
+)
+def confirm_appointment(
+    appointment_id: int,
+    provider: CurrentProvider,
+    db: DbSession,
+) -> Appointment:
+    """`pending` holatidagi navbatni `confirmed` holatiga o'tkazadi."""
+    return booking_service.confirm_appointment(db, provider, appointment_id)
+
+
+@router.post(
+    "/appointments/{appointment_id}/cancel",
+    response_model=AppointmentRead,
+    summary="Navbatni bekor qilish (provider)",
+    responses={
+        400: {"model": ErrorResponse},
+        404: {"model": ErrorResponse},
+        409: {"model": ErrorResponse},
+    },
+)
+def cancel_appointment(
+    appointment_id: int,
+    data: AppointmentCancelProvider,
+    provider: CurrentProvider,
+    db: DbSession,
+) -> Appointment:
+    """Provider o'z navbatini majburiy sabab bilan bekor qiladi."""
+    return booking_service.cancel_by_provider(db, provider, appointment_id, data)

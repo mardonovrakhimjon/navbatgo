@@ -57,6 +57,7 @@ def require_role(*roles: UserRole) -> Callable[[User], User]:
 
 
 ProviderUser = Annotated[User, Depends(require_role(UserRole.PROVIDER))]
+ClientUser = Annotated[User, Depends(require_role(UserRole.CLIENT))]
 
 
 def get_current_provider(
