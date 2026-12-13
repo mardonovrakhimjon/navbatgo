@@ -1,0 +1,996 @@
+{
+  "info": {
+    "_postman_id": "navbatgo-backend-api-v1",
+    "name": "NavbatGo API v1",
+    "description": "NavbatGo — online navbat olish tizimi REST API (Postman Collection v2.1)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"yangi.mijoz@example.com\",\n  \"password\": \"StrongPass123!\",\n  \"full_name\": \"Aziz Karimov\",\n  \"phone_number\": \"+998901234567\",\n  \"role\": \"client\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login (Auto Save Tokens)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.access_token) {",
+                  "        pm.environment.set(\"access_token\", data.access_token);",
+                  "    }",
+                  "    if (data.refresh_token) {",
+                  "        pm.environment.set(\"refresh_token\", data.refresh_token);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "client1@navbatgo.uz",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "SeedPass123!",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.access_token) {",
+                  "        pm.environment.set(\"access_token\", data.access_token);",
+                  "    }",
+                  "    if (data.refresh_token) {",
+                  "        pm.environment.set(\"refresh_token\", data.refresh_token);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Update Me",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Sardor Alimov\",\n  \"phone_number\": \"+998901000001\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog",
+      "item": [
+        {
+          "name": "List Active Providers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/providers?page=1&size=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "providers"],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "barbershop",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "Barber",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Provider Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/providers/{{provider_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "providers", "{{provider_id}}"]
+            }
+          }
+        },
+        {
+          "name": "List Provider Active Services",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/providers/{{provider_id}}/services",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "providers", "{{provider_id}}", "services"]
+            }
+          }
+        },
+        {
+          "name": "List Provider Available Slots",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/providers/{{provider_id}}/slots?service_id={{service_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "providers", "{{provider_id}}", "slots"],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "2026-12-14",
+                  "disabled": true
+                },
+                {
+                  "key": "service_id",
+                  "value": "{{service_id}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Provider — Profile",
+      "item": [
+        {
+          "name": "Create Provider Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"business_name\": \"Barber Aziz\",\n  \"category\": \"barbershop\",\n  \"description\": \"Erkaklar sartaroshxonasi. 10 yillik tajriba.\",\n  \"address\": \"Toshkent, Chilonzor 9-kvartal, 12-uy\",\n  \"phone_number\": \"+998901112233\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Get My Provider Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Update My Provider Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Erkaklar sartaroshxonasi — yangilangan tavsif.\",\n  \"address\": \"Toshkent, Chilonzor 9-kvartal, 14-uy\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "profile"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Provider — Services",
+      "item": [
+        {
+          "name": "List My Services",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/services",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "services"]
+            }
+          }
+        },
+        {
+          "name": "Create Service",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Soch olish\",\n  \"description\": \"Klassik yoki zamonaviy soch turmagi\",\n  \"price\": 80000,\n  \"duration_minutes\": 30\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/services",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "services"]
+            }
+          }
+        },
+        {
+          "name": "Update Service",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 90000,\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/services/{{service_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "services", "{{service_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Service",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/services/{{service_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "services", "{{service_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Provider — Working Hours",
+      "item": [
+        {
+          "name": "Get Working Hours",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/working-hours",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "working-hours"]
+            }
+          }
+        },
+        {
+          "name": "Put Working Hours (7 Days)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"days\": [\n    { \"weekday\": 0, \"start_time\": \"09:00:00\", \"end_time\": \"18:00:00\", \"is_day_off\": false },\n    { \"weekday\": 1, \"start_time\": \"09:00:00\", \"end_time\": \"18:00:00\", \"is_day_off\": false },\n    { \"weekday\": 2, \"start_time\": \"09:00:00\", \"end_time\": \"18:00:00\", \"is_day_off\": false },\n    { \"weekday\": 3, \"start_time\": \"09:00:00\", \"end_time\": \"18:00:00\", \"is_day_off\": false },\n    { \"weekday\": 4, \"start_time\": \"09:00:00\", \"end_time\": \"18:00:00\", \"is_day_off\": false },\n    { \"weekday\": 5, \"start_time\": \"10:00:00\", \"end_time\": \"15:00:00\", \"is_day_off\": false },\n    { \"weekday\": 6, \"start_time\": null, \"end_time\": null, \"is_day_off\": true }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/working-hours",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "working-hours"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Provider — Slots",
+      "item": [
+        {
+          "name": "List My Slots",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/slots",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "slots"],
+              "query": [
+                {
+                  "key": "date_from",
+                  "value": "2026-12-13",
+                  "disabled": true
+                },
+                {
+                  "key": "date_to",
+                  "value": "2026-12-20",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "available",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Manual Slot",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start_at\": \"2026-12-25T10:00:00+05:00\",\n  \"end_at\": \"2026-12-25T10:30:00+05:00\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/slots",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "slots"]
+            }
+          }
+        },
+        {
+          "name": "Generate Slots",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date_from\": \"2026-12-14\",\n  \"date_to\": \"2026-12-20\",\n  \"slot_minutes\": 30\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/slots/generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "slots", "generate"]
+            }
+          }
+        },
+        {
+          "name": "Block or Unblock Slot",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"blocked\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/slots/{{slot_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "slots", "{{slot_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Slot",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/slots/{{slot_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "slots", "{{slot_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Provider — Appointments",
+      "item": [
+        {
+          "name": "List Provider Appointments",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/appointments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "appointments"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending",
+                  "disabled": true
+                },
+                {
+                  "key": "date",
+                  "value": "2026-12-14",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Confirm Appointment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/appointments/{{appointment_id}}/confirm",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "appointments", "{{appointment_id}}", "confirm"]
+            }
+          }
+        },
+        {
+          "name": "Cancel Appointment (Provider)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Kasal bo'lib qoldim, boshqa kunga yoziling.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/provider/appointments/{{appointment_id}}/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "provider", "appointments", "{{appointment_id}}", "cancel"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Appointments (Client)",
+      "item": [
+        {
+          "name": "Book Appointment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.id) {",
+                  "        pm.environment.set(\"appointment_id\", String(data.id));",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_id\": {{service_id}},\n  \"time_slot_id\": {{slot_id}},\n  \"note\": \"Soqolni ham to'g'rilab bersangiz\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/appointments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "appointments"]
+            }
+          }
+        },
+        {
+          "name": "List My Appointments",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/appointments/my?page=1&size=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "appointments", "my"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Appointment Detail",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/appointments/{{appointment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "appointments", "{{appointment_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Cancel Appointment (Client)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Rejam o'zgardi\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/appointments/{{appointment_id}}/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "appointments", "{{appointment_id}}", "cancel"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Telegram",
+      "item": [
+        {
+          "name": "Create Telegram Link",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.link && data.link.includes(\"?start=\")) {",
+                  "        const token = data.link.split(\"?start=\")[1];",
+                  "        pm.environment.set(\"telegram_link_token\", token);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/telegram/link",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "telegram", "link"]
+            }
+          }
+        },
+        {
+          "name": "Confirm Telegram Link (Bot Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Bot-Secret",
+                "value": "{{bot_api_secret}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{telegram_link_token}}\",\n  \"chat_id\": 123456789\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/telegram/confirm",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "telegram", "confirm"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
