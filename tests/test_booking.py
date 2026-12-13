@@ -1,14 +1,19 @@
-from collections.abc import Callable
+import threading
+from collections.abc import Callable, Generator
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.core.database import get_db
 from app.core.security import hash_password
+from app.main import app
+from app.models.appointment import Appointment
 from app.models.provider import ProviderCategory, ServiceProvider
 from app.models.service import Service
 from app.models.time_slot import SlotStatus, TimeSlot
 from app.models.user import User, UserRole
+from tests.conftest import test_engine
 
 
 def _make_client(db: Session, email: str) -> User:
@@ -279,3 +284,127 @@ def test_appointment_lifecycle_confirm_cancel_history_and_rebook(
     )
     assert ok_prov_cancel.status_code == 200
     assert ok_prov_cancel.json()["cancelled_by"] == "provider"
+
+
+def test_concurrent_booking_allows_only_one_winner(
+    auth_headers: Callable[[User], dict[str, str]],
+) -> None:
+    """Ikki parallel so'rov bir slotni band qilganda faqat bittasi 201, ikkinchisi 409 olishini tekshiradi."""
+    setup_session = Session(bind=test_engine)
+    created_user_ids: list[int] = []
+    provider_id: int | None = None
+    service_id: int | None = None
+    slot_id: int | None = None
+
+    try:
+        provider_user = User(
+            email="concurrent_provider@example.com",
+            hashed_password=hash_password("ProviderPass123"),
+            full_name="Parallel Usta",
+            phone_number="+998901110001",
+            role=UserRole.PROVIDER,
+        )
+        client_one = User(
+            email="concurrent_client1@example.com",
+            hashed_password=hash_password("ClientPass123"),
+            full_name="Birinchi Mijoz",
+            phone_number="+998901110002",
+            role=UserRole.CLIENT,
+        )
+        client_two = User(
+            email="concurrent_client2@example.com",
+            hashed_password=hash_password("ClientPass123"),
+            full_name="Ikkinchi Mijoz",
+            phone_number="+998901110003",
+            role=UserRole.CLIENT,
+        )
+        setup_session.add_all([provider_user, client_one, client_two])
+        setup_session.flush()
+        created_user_ids = [provider_user.id, client_one.id, client_two.id]
+
+        provider = ServiceProvider(
+            user_id=provider_user.id,
+            business_name="Concurrent Barber",
+            category=ProviderCategory.BARBERSHOP,
+            address="Toshkent",
+            phone_number="+998901110001",
+        )
+        setup_session.add(provider)
+        setup_session.flush()
+        provider_id = provider.id
+
+        svc = Service(
+            provider_id=provider.id,
+            name="Tezkor soch olish",
+            price=60000,
+            duration_minutes=30,
+            is_active=True,
+        )
+        start_at = (datetime.now(UTC) + timedelta(days=2)).replace(
+            minute=0,
+            second=0,
+            microsecond=0,
+        )
+        slot = TimeSlot(
+            provider_id=provider.id,
+            start_at=start_at,
+            end_at=start_at + timedelta(minutes=30),
+            status=SlotStatus.AVAILABLE,
+        )
+        setup_session.add_all([svc, slot])
+        setup_session.commit()
+        service_id = svc.id
+        slot_id = slot.id
+
+        headers_one = auth_headers(client_one)
+        headers_two = auth_headers(client_two)
+    finally:
+        setup_session.close()
+
+    def override_real_db() -> Generator[Session, None, None]:
+        session = Session(bind=test_engine)
+        try:
+            yield session
+        finally:
+            session.close()
+
+    app.dependency_overrides[get_db] = override_real_db
+    barrier = threading.Barrier(2)
+    results: list[int] = []
+    lock = threading.Lock()
+
+    def worker(headers: dict[str, str]) -> None:
+        with TestClient(app) as local_client:
+            barrier.wait(timeout=5)
+            response = local_client.post(
+                "/api/v1/appointments",
+                headers=headers,
+                json={"service_id": service_id, "time_slot_id": slot_id},
+            )
+            with lock:
+                results.append(response.status_code)
+
+    try:
+        t1 = threading.Thread(target=worker, args=(headers_one,))
+        t2 = threading.Thread(target=worker, args=(headers_two,))
+        t1.start()
+        t2.start()
+        t1.join(timeout=10)
+        t2.join(timeout=10)
+        assert sorted(results) == [201, 409]
+    finally:
+        app.dependency_overrides.clear()
+        cleanup = Session(bind=test_engine)
+        try:
+            if slot_id is not None:
+                cleanup.query(Appointment).filter(Appointment.time_slot_id == slot_id).delete()
+                cleanup.query(TimeSlot).filter(TimeSlot.id == slot_id).delete()
+            if service_id is not None:
+                cleanup.query(Service).filter(Service.id == service_id).delete()
+            if provider_id is not None:
+                cleanup.query(ServiceProvider).filter(ServiceProvider.id == provider_id).delete()
+            if created_user_ids:
+                cleanup.query(User).filter(User.id.in_(created_user_ids)).delete()
+            cleanup.commit()
+        finally:
+            cleanup.close()

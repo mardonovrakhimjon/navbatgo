@@ -1,7 +1,7 @@
 import re
 from typing import Generic, TypeVar
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 T = TypeVar("T")
 UZ_PHONE_REGEX = re.compile(r"^\+998\d{9}$")
@@ -27,6 +27,15 @@ class Page(BaseModel, Generic[T]):
 
 class ErrorResponse(BaseModel):
     """Biznes va HTTP xatolar uchun yagona javob sxemasi."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "detail": "Bu vaqt allaqachon band qilingan.",
+                "code": "slot_not_available",
+            }
+        }
+    )
 
     detail: str
     code: str

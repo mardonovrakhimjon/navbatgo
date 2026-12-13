@@ -7,11 +7,43 @@ from app.core.config import settings
 from app.core.exceptions import BusinessError
 from app.schemas.common import HealthResponse
 
+TAGS_METADATA = [
+    {
+        "name": "Health",
+        "description": "Ilova va server holatini tekshirish endpointi.",
+    },
+    {
+        "name": "Auth",
+        "description": "Ro'yxatdan o'tish, JWT login/refresh va foydalanuvchi profili.",
+    },
+    {
+        "name": "Provider",
+        "description": "Xizmat ko'rsatuvchi kabineti: profil, xizmatlar, ish vaqti, slotlar va navbatlar.",
+    },
+    {
+        "name": "Catalog",
+        "description": "Mijozlar va mehmonlar uchun faol provider'lar, xizmatlar va bo'sh slotlar katalogi.",
+    },
+    {
+        "name": "Appointments",
+        "description": "Mijozlar uchun navbat band qilish, tarixni ko'rish va bekor qilish.",
+    },
+    {
+        "name": "Telegram",
+        "description": "Foydalanuvchi hisobini Telegram bot bilan bog'lash endpointlari.",
+    },
+]
+
 app = FastAPI(
     title=settings.APP_NAME,
-    description="NavbatGo — online navbat olish tizimi REST API",
+    description=(
+        "NavbatGo — online navbat olish tizimi REST API.\n\n"
+        "Autentifikatsiya: `POST /api/v1/auth/login` orqali JWT Bearer token olinadi.\n"
+        "Biznes xatolar yagona formatda qaytariladi: `{\"detail\": \"...\", \"code\": \"...\"}`."
+    ),
     version="0.1.0",
     debug=settings.DEBUG,
+    openapi_tags=TAGS_METADATA,
 )
 
 app.add_middleware(

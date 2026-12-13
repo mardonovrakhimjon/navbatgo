@@ -38,6 +38,16 @@ class TimeSlotCreate(BaseModel):
 class TimeSlotGenerateRequest(BaseModel):
     """Ish vaqti asosida slotlar generatsiyasi so'rovi sxemasi."""
 
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "date_from": "2026-12-07",
+                "date_to": "2026-12-13",
+                "slot_minutes": 30,
+            }
+        }
+    )
+
     date_from: date
     date_to: date
     slot_minutes: int = Field(ge=15, le=240)

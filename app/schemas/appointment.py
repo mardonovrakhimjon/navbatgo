@@ -9,6 +9,16 @@ from app.schemas.provider import ProviderSummaryRead
 class AppointmentCreate(BaseModel):
     """Mijoz tomonidan navbat band qilish so'rovi sxemasi."""
 
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "service_id": 5,
+                "time_slot_id": 104,
+                "note": "Soqolni ham to'g'rilab bersangiz",
+            }
+        }
+    )
+
     service_id: int
     time_slot_id: int
     note: str | None = Field(default=None, max_length=500)

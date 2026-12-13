@@ -9,6 +9,18 @@ from app.schemas.common import validate_uz_phone
 class UserCreate(BaseModel):
     """Ro'yxatdan o'tish uchun kiruvchi sxema."""
 
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "email": "aziz@example.com",
+                "password": "StrongPass123!",
+                "full_name": "Aziz Karimov",
+                "phone_number": "+998901234567",
+                "role": "client",
+            }
+        }
+    )
+
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
     full_name: str = Field(min_length=2, max_length=150)

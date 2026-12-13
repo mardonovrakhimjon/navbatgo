@@ -9,6 +9,18 @@ from app.schemas.common import validate_uz_phone
 class ProviderCreate(BaseModel):
     """Provider profilini yaratish sxemasi."""
 
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "business_name": "Barber Aziz",
+                "category": "barbershop",
+                "description": "Erkaklar sartaroshxonasi. 10 yillik tajriba.",
+                "address": "Toshkent, Chilonzor 9-kvartal, 12-uy",
+                "phone_number": "+998901112233",
+            }
+        }
+    )
+
     business_name: str = Field(min_length=2, max_length=150)
     category: ProviderCategory
     description: str | None = Field(default=None, max_length=2000)

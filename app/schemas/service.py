@@ -6,6 +6,17 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 class ServiceCreate(BaseModel):
     """Yangi xizmat qo'shish sxemasi."""
 
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "name": "Soch olish",
+                "description": "Klassik yoki zamonaviy soch turmagi",
+                "price": 80000,
+                "duration_minutes": 30,
+            }
+        }
+    )
+
     name: str = Field(min_length=2, max_length=150)
     description: str | None = Field(default=None, max_length=2000)
     price: int = Field(ge=0)
