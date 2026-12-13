@@ -1,9 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Query, status
+from fastapi import APIRouter, BackgroundTasks, Body, Query, status
 
 from app.api.deps import ClientUser, DbSession
 from app.models.appointment import Appointment, AppointmentStatus
+from app.notifications.telegram import (
+    notify_appointment_cancelled,
+    notify_new_appointment,
+)
 from app.schemas.appointment import (
     AppointmentCancelClient,
     AppointmentCreate,
@@ -29,11 +33,14 @@ router = APIRouter(prefix="/appointments", tags=["Appointments"])
 )
 def create_appointment(
     data: AppointmentCreate,
+    background_tasks: BackgroundTasks,
     client: ClientUser,
     db: DbSession,
 ) -> Appointment:
     """Mijoz uchun xizmat va bo'sh vaqt slotini band qiladi."""
-    return booking_service.book_appointment(db, client, data)
+    appointment = booking_service.book_appointment(db, client, data)
+    background_tasks.add_task(notify_new_appointment, appointment.id)
+    return appointment
 
 
 @router.get(
@@ -85,9 +92,12 @@ def get_appointment(
 )
 def cancel_appointment(
     appointment_id: int,
+    background_tasks: BackgroundTasks,
     client: ClientUser,
     db: DbSession,
     data: Annotated[AppointmentCancelClient | None, Body()] = None,
 ) -> Appointment:
     """Mijoz o'z navbatini ixtiyoriy sabab bilan bekor qiladi."""
-    return booking_service.cancel_by_client(db, client, appointment_id, data)
+    appointment = booking_service.cancel_by_client(db, client, appointment_id, data)
+    background_tasks.add_task(notify_appointment_cancelled, appointment.id)
+    return appointment

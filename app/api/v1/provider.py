@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, BackgroundTasks, Query, Response, status
 
 from app.api.deps import CurrentProvider, DbSession, ProviderUser
 from app.models.appointment import Appointment, AppointmentStatus
@@ -9,6 +9,10 @@ from app.models.provider import ServiceProvider
 from app.models.service import Service
 from app.models.time_slot import SlotStatus, TimeSlot
 from app.models.working_hours import WorkingHours
+from app.notifications.telegram import (
+    notify_appointment_cancelled,
+    notify_appointment_confirmed,
+)
 from app.schemas.appointment import (
     AppointmentCancelProvider,
     AppointmentDetailRead,
@@ -273,11 +277,14 @@ def list_appointments(
 )
 def confirm_appointment(
     appointment_id: int,
+    background_tasks: BackgroundTasks,
     provider: CurrentProvider,
     db: DbSession,
 ) -> Appointment:
     """`pending` holatidagi navbatni `confirmed` holatiga o'tkazadi."""
-    return booking_service.confirm_appointment(db, provider, appointment_id)
+    appointment = booking_service.confirm_appointment(db, provider, appointment_id)
+    background_tasks.add_task(notify_appointment_confirmed, appointment.id)
+    return appointment
 
 
 @router.post(
@@ -293,8 +300,11 @@ def confirm_appointment(
 def cancel_appointment(
     appointment_id: int,
     data: AppointmentCancelProvider,
+    background_tasks: BackgroundTasks,
     provider: CurrentProvider,
     db: DbSession,
 ) -> Appointment:
     """Provider o'z navbatini majburiy sabab bilan bekor qiladi."""
-    return booking_service.cancel_by_provider(db, provider, appointment_id, data)
+    appointment = booking_service.cancel_by_provider(db, provider, appointment_id, data)
+    background_tasks.add_task(notify_appointment_cancelled, appointment.id)
+    return appointment
